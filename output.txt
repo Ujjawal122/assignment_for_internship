@@ -1,0 +1,70 @@
+
+Task 1: Login
+
+Command:
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ujjawalkaushal102@gmail.com","password":"12345678"}'
+
+Response:
+{
+  "message": "OTP sent",
+  "loginSessionId": "199eab6e9558a6d1d70679d8b86c9cbe"
+}
+
+Server Log:
+POST /auth/login
+[OTP] 322622 for session 199eab6e9558a6d1d70679d8b86c9cbe
+POST /auth/login -> 200 (84ms)
+
+
+
+Task 2: Verify-OTP
+
+
+Command:
+curl -c cookies.txt -X POST http://localhost:3000/auth/verify-otp \
+  -H "Content-Type: application/json" \
+  -d '{"loginSessionId":"199eab6e9558a6d1d70679d8b86c9cbe","otp":"322622"}'
+
+Response:
+{
+  "message": "OTP verified"
+}
+
+Cookie Created:
+cookies.txt contains:
+session_token=199eab6e9558a6d1d70679d8b86c9cbe
+
+
+Task 3: Get Token
+
+
+Command:
+curl -b cookies.txt -X POST http://localhost:3000/auth/token
+
+Response:
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVqamF3YWxrYXVzaGFsMTAyQGdtYWlsLmNvbSIsInNlc3Npb25JZCI6IjE5OWVhYjZlOTU1OGE2ZDFkNzA2NzlkOGI4NmM5Y2JlIiwiaWF0IjoxNzcwOTA2NTI1LCJleHAiOjE3NzA5MDc0MjV9.u-uCfx6DzTtfHwfYCFabcXYtg-kKqjotplVFhCzM4L0",
+  "expires_in": 900
+}
+
+
+Task 4: Access Protected Route
+
+
+Command:
+curl -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVqamF3YWxrYXVzaGFsMTAyQGdtYWlsLmNvbSIsInNlc3Npb25JZCI6IjE5OWVhYjZlOTU1OGE2ZDFkNzA2NzlkOGI4NmM5Y2JlIiwiaWF0IjoxNzcwOTA2NTI1LCJleHAiOjE3NzA5MDc0MjV9.u-uCfx6DzTtfHwfYCFabcXYtg-kKqjotplVFhCzM4L0" \
+http://localhost:3000/protected
+
+Response:
+{
+  "message": "Access granted",
+  "user": {
+    "email": "ujjawalkaushal102@gmail.com",
+    "sessionId": "199eab6e9558a6d1d70679d8b86c9cbe",
+    "iat": 1770906525,
+    "exp": 1770907425
+  },
+  "success_flag": "FLAG- 515812"
+}
